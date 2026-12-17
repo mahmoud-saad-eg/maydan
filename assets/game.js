@@ -175,7 +175,7 @@
   (function sky() {
     var c = document.createElement("canvas"); c.width = 8; c.height = 128;
     var g = c.getContext("2d"), grd = g.createLinearGradient(0, 0, 0, 128);
-    grd.addColorStop(0, "#0a1626"); grd.addColorStop(0.55, "#0a1018"); grd.addColorStop(1, "#080a10");
+    grd.addColorStop(0, "#0d1b30"); grd.addColorStop(0.42, "#14243c"); grd.addColorStop(0.62, "#0c121c"); grd.addColorStop(1, "#080a10");
     g.fillStyle = grd; g.fillRect(0, 0, 8, 128);
     var t = new T.CanvasTexture(c);
     scene.background = t;
@@ -186,6 +186,7 @@
 
   var hemi = new T.HemisphereLight(0xa8c8ff, 0x1a1f2b, 1.15); scene.add(hemi);
   var dir = new T.DirectionalLight(0xdbe8ff, 0.9); dir.position.set(14, 26, 10); scene.add(dir);
+  var key = new T.PointLight(0x6fd8ff, 1.5, 34, 2); key.position.set(0, 7, 0); scene.add(key);
 
   /* ------------------------------------------------------------------ world */
   var colliders = [];   // {x1,x2,z1,z2,h}
@@ -194,8 +195,8 @@
   function gridTexture() {
     var c = document.createElement("canvas"); c.width = c.height = 256;
     var g = c.getContext("2d");
-    g.fillStyle = "#171d27"; g.fillRect(0, 0, 256, 256);
-    g.strokeStyle = "rgba(120,170,220,.30)"; g.lineWidth = 3;
+    g.fillStyle = "#1b2230"; g.fillRect(0, 0, 256, 256);
+    g.strokeStyle = "rgba(120,180,235,.42)"; g.lineWidth = 3;
     g.strokeRect(0, 0, 256, 256);
     g.strokeStyle = "rgba(120,170,220,.10)"; g.lineWidth = 1;
     for (var i = 1; i < 4; i++) {
@@ -332,7 +333,7 @@
   var enemies = [];
   var geoBody = new T.BoxGeometry(0.72, 0.92, 0.52);
   var geoHead = new T.BoxGeometry(0.44, 0.34, 0.4);
-  var geoEye = new T.BoxGeometry(0.34, 0.055, 0.02);
+  var geoEye = new T.BoxGeometry(0.42, 0.075, 0.03);
   var geoLeg = new T.BoxGeometry(0.18, 0.5, 0.2);
   var geoOrb = new T.IcosahedronGeometry(0.44, 0);
   var geoRing = new T.TorusGeometry(0.52, 0.045, 6, 18);
@@ -351,7 +352,9 @@
       var ringM = new T.Mesh(geoRing, eye); ringM.position.y = 1.15; ringM.rotation.x = Math.PI / 2; g.add(ringM);
       var glow = new T.Mesh(new T.SphereGeometry(0.17, 8, 6), eye); glow.position.set(0, 1.15, 0.36); g.add(glow);
     } else {
+      body.emissive = new T.Color(def.eye).multiplyScalar(0.16);
       var b = new T.Mesh(geoBody, body); b.position.y = 0.92; g.add(b);
+      var strip = new T.Mesh(geoBox, eye); strip.scale.set(0.34, 0.05, 0.02); strip.position.set(0, 1.12, -0.27); g.add(strip);
       var h = new T.Mesh(geoHead, dark); h.position.y = 1.5; g.add(h);
       var e = new T.Mesh(geoEye, eye); e.position.set(0, 1.52, -0.21); g.add(e);
       var l1 = new T.Mesh(geoLeg, dark); l1.position.set(-0.19, 0.25, 0); g.add(l1);
