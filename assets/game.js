@@ -748,7 +748,8 @@
 
     // fire
     var target = acquire(CFG.autoAngle);
-    el.cross.classList.toggle("lock", !!target);
+    var lock = !!target;
+    if (lock !== el.cross._lock) { el.cross._lock = lock; el.cross.classList.toggle("lock", lock); }
     if (target || firing) {
       if (target) shoot(target);
       else if (firing) shoot(null);
@@ -883,14 +884,10 @@
       }
     }
     if (hitT > 0) { hitT -= dt; if (hitT <= 0) el.hitmark.classList.remove("on"); }
-    if (player.hurtT > 0) {
-      player.hurtT -= dt;
-      el.vig.style.opacity = clamp(player.hurtT * 1.6, 0, 0.9);
-    } else el.vig.style.opacity = 0;
-    // low health pulse
-    if (player.hp > 0 && player.hp < 30) {
-      el.vig.style.opacity = String(0.12 + 0.10 * Math.sin(G.t * 6));
-    }
+    var vig = 0;
+    if (player.hurtT > 0) { player.hurtT -= dt; vig = clamp(player.hurtT * 1.6, 0, 0.9); }
+    if (player.hp > 0 && player.hp < 30) vig = Math.max(vig, 0.12 + 0.10 * Math.sin(G.t * 6));
+    if (Math.abs(vig - (el.vig._v || 0)) > 0.03) { el.vig._v = vig; el.vig.style.opacity = vig.toFixed(2); }
     ring.rotation.z += dt * 0.15;
   }
 
@@ -978,7 +975,7 @@
 
   /* test hooks — small, harmless, used to check the live build */
   window.__game = {
-    state: function () { return { state: G.state, wave: G.wave, score: G.score, kills: G.kills, hp: player.hp, ammo: player.ammo, enemies: enemies.length, spawn: G.toSpawn.length }; },
+    state: function () { return { state: G.state, wave: G.wave, score: G.score, kills: G.kills, hp: player.hp, ammo: player.ammo, enemies: enemies.length, spawn: G.toSpawn.length, x: +player.pos.x.toFixed(2), z: +player.pos.z.toFixed(2), yaw: +player.yaw.toFixed(2), pitch: +player.pitch.toFixed(2), calls: renderer.info.render.calls, tris: renderer.info.render.triangles }; },
     play: play,
     perf: function () { return window.__perf; },
     bench: function (n) {
@@ -989,7 +986,16 @@
       for (var i = 0; i < n; i++) { renderer.render(scene, camera); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); }
       return { ms: +(((performance.now() - t0) / n).toFixed(2)) };
     },
-    ratio: function (r) { renderer.setPixelRatio(r); renderer.setSize(window.innerWidth, window.innerHeight, false); return renderer.getPixelRatio(); }
+    ratio: function (r) { renderer.setPixelRatio(r); renderer.setSize(window.innerWidth, window.innerHeight, false); return renderer.getPixelRatio(); },
+    bench2: function (n) {
+      n = n || 120;
+      var gl = renderer.getContext(), px = new Uint8Array(4);
+      renderer.render(scene, camera); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+      var t0 = performance.now();
+      for (var i = 0; i < n; i++) renderer.render(scene, camera);
+      gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+      return { ms: +(((performance.now() - t0) / n).toFixed(2)) };
+    }
   };
 
   /* ------------------------------------------------------------------ boot */
