@@ -1116,6 +1116,7 @@
   window.__game = {
     state: function () { return { state: G.state, wave: G.wave, score: G.score, kills: G.kills, hp: player.hp, ammo: player.ammo, enemies: enemies.length, spawn: G.toSpawn.length, x: +player.pos.x.toFixed(2), z: +player.pos.z.toFixed(2), yaw: +player.yaw.toFixed(2), pitch: +player.pitch.toFixed(2), calls: renderer.info.render.calls, tris: renderer.info.render.triangles }; },
     play: play,
+    hurt: hurt,
     perf: function () { return window.__perf; },
     bench: function (n) {
       n = n || 60;
