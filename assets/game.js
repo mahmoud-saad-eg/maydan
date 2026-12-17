@@ -316,7 +316,7 @@
   part(matGlowC, 0.014, 0.016, 0.22, 0.048, 0.02, -0.18); // glow strip
   var muzzle = new T.Mesh(new T.PlaneGeometry(0.3, 0.3), new T.MeshBasicMaterial({ color: 0xffe6a0, transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false }));
   muzzle.position.set(0, 0.012, -0.6); gun.add(muzzle);
-  gun.position.set(0.12, -0.2, -0.52);
+  gun.position.set(0.215, -0.19, -0.5);
   gun.rotation.set(0.045, -0.17, 0.015);
   gun.scale.setScalar(0.76);
   camera.add(gun);
@@ -847,8 +847,8 @@
 
     // recoil
     player.kick = Math.max(0, player.kick - dt * 7);
-    gun.position.z = -0.52 + player.kick * 0.07;
-    gun.position.y = -0.2 - player.kick * 0.011;
+    gun.position.z = -0.5 + player.kick * 0.07;
+    gun.position.y = -0.19 - player.kick * 0.011;
     gun.rotation.x = player.kick * 0.16;
     muzzle.material.opacity = Math.max(0, muzzle.material.opacity - dt * 14);
 

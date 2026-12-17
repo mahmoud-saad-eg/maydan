@@ -116,6 +116,9 @@ button.primary:active{transform:scale(.985)}
 
 /* ---------- landscape layout ---------- */
 @media (orientation: landscape){
+  .bottom{direction:ltr}
+  .hp{text-align:left}
+  .ammo{text-align:right}
   .topbar{top:calc(6px + env(safe-area-inset-top));left:calc(14px + env(safe-area-inset-left));
     right:calc(14px + env(safe-area-inset-right))}
   .stat{min-width:56px}
@@ -124,14 +127,14 @@ button.primary:active{transform:scale(.985)}
   .wave{font-size:.76rem;padding:4px 11px}
   .perf{top:calc(46px + env(safe-area-inset-top));left:calc(14px + env(safe-area-inset-left))}
 
-  .bottom{left:calc(16px + env(safe-area-inset-left));right:calc(16px + env(safe-area-inset-right));
-    bottom:calc(14px + env(safe-area-inset-bottom));align-items:flex-end}
+  .bottom{left:calc(18px + env(safe-area-inset-left));right:calc(18px + env(safe-area-inset-right));
+    bottom:calc(12px + env(safe-area-inset-bottom));align-items:flex-end}
   .hp{width:30%;max-width:260px}
   .hpbar{height:11px}
   .ammo b{font-size:1.35rem}
 
-  .firebtn{width:92px;height:92px;font-size:.84rem;
-    right:calc(22px + env(safe-area-inset-right));bottom:calc(78px + env(safe-area-inset-bottom))}
+  .firebtn{width:84px;height:84px;font-size:.82rem;
+    right:calc(20px + env(safe-area-inset-right));bottom:calc(70px + env(safe-area-inset-bottom))}
   .stick{width:124px;height:124px}
   .stick i{width:58px;height:58px;margin:-29px 0 0 -29px}
 
@@ -148,7 +151,7 @@ button.primary:active{transform:scale(.985)}
   .fine{margin-top:8px;font-size:.58rem}
   .delta{font-size:1.9rem}
 }
-@media (orientation: landscape) and (max-height: 420px){
+@media (orientation: landscape) and (max-height: 340px){
   .panel h1{font-size:1.3rem}
   .how{display:none}
   .fine{display:none}
