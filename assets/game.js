@@ -365,7 +365,7 @@
     var def = ENEMY[type];
     var g = new T.Group();
     var body = new T.MeshLambertMaterial({ color: def.col });
-    var dark = new T.MeshLambertMaterial({ color: 0x14181f });
+    var dark = new T.MeshLambertMaterial({ color: 0x2a3441 });
     var eye = new T.MeshBasicMaterial({ color: def.eye });
 
     if (type === "spitter") {
@@ -373,7 +373,7 @@
       var ringM = new T.Mesh(geoRing, eye); ringM.position.y = 1.15; ringM.rotation.x = Math.PI / 2; g.add(ringM);
       var glow = new T.Mesh(new T.SphereGeometry(0.17, 8, 6), eye); glow.position.set(0, 1.15, 0.36); g.add(glow);
     } else {
-      body.emissive = new T.Color(def.eye).multiplyScalar(0.16);
+      body.emissive = new T.Color(def.eye).multiplyScalar(0.34);
       var b = new T.Mesh(geoBody, body); b.position.y = 0.92; g.add(b);
       var strip = new T.Mesh(geoBox, eye); strip.scale.set(0.34, 0.05, 0.02); strip.position.set(0, 1.12, -0.27); g.add(strip);
       var h = new T.Mesh(geoHead, dark); h.position.y = 1.5; g.add(h);
