@@ -128,7 +128,7 @@ button.primary:active{transform:scale(.985)}
   .perf{top:calc(46px + env(safe-area-inset-top));left:calc(14px + env(safe-area-inset-left))}
 
   .bottom{left:calc(18px + env(safe-area-inset-left));right:calc(18px + env(safe-area-inset-right));
-    bottom:calc(12px + env(safe-area-inset-bottom));align-items:flex-end}
+    bottom:calc(22px + env(safe-area-inset-bottom));align-items:flex-end}
   .hp{width:30%;max-width:260px}
   .hpbar{height:11px}
   .ammo b{font-size:1.35rem}
