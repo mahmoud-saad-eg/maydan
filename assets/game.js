@@ -296,9 +296,9 @@
 
   /* ------------------------------------------------------------------ gun view model */
   var gun = new T.Group();
-  var matGun = new T.MeshBasicMaterial({ color: 0x333b46 });
-  var matGun2 = new T.MeshBasicMaterial({ color: 0x1c222b });
-  var matGun3 = new T.MeshBasicMaterial({ color: 0x2a323d });
+  var matGun = new T.MeshBasicMaterial({ color: 0x424d5b });
+  var matGun2 = new T.MeshBasicMaterial({ color: 0x252d38 });
+  var matGun3 = new T.MeshBasicMaterial({ color: 0x353f4d });
   function part(mat, w, h, d, x, y, z, rx) {
     var m = new T.Mesh(geoBox, mat);
     m.scale.set(w, h, d); m.position.set(x, y, z);
@@ -314,11 +314,14 @@
   part(matGun3, 0.07, 0.085, 0.16, 0, -0.005, 0.15);    // stock
   part(matGun2, 0.028, 0.05, 0.05, 0, 0.085, -0.1);     // sight
   part(matGlowC, 0.014, 0.016, 0.22, 0.048, 0.02, -0.18); // glow strip
+  var matHand = new T.MeshBasicMaterial({ color: 0x7d5f4c });
+  part(matHand, 0.075, 0.075, 0.1, 0, -0.115, 0.075);    // trigger hand
+  part(matHand, 0.07, 0.07, 0.11, 0, -0.085, -0.28);     // front hand
   var muzzle = new T.Mesh(new T.PlaneGeometry(0.3, 0.3), new T.MeshBasicMaterial({ color: 0xffe6a0, transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false }));
   muzzle.position.set(0, 0.012, -0.6); gun.add(muzzle);
-  gun.position.set(0.215, -0.19, -0.5);
-  gun.rotation.set(0.045, -0.17, 0.015);
-  gun.scale.setScalar(0.76);
+  gun.position.set(0.255, -0.215, -0.54);
+  gun.rotation.set(0.05, -0.15, 0.02);
+  gun.scale.setScalar(0.64);
   camera.add(gun);
 
   /* ------------------------------------------------------------------ pools */
@@ -847,8 +850,8 @@
 
     // recoil
     player.kick = Math.max(0, player.kick - dt * 7);
-    gun.position.z = -0.5 + player.kick * 0.07;
-    gun.position.y = -0.19 - player.kick * 0.011;
+    gun.position.z = -0.54 + player.kick * 0.07;
+    gun.position.y = -0.215 - player.kick * 0.011;
     gun.rotation.x = player.kick * 0.16;
     muzzle.material.opacity = Math.max(0, muzzle.material.opacity - dt * 14);
 
