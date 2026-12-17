@@ -12,7 +12,7 @@
 
   /* ------------------------------------------------------------------ tuning */
   var CFG = {
-    arena: 17,            // half size of the play area
+    arena: 14,            // half size of the play area
     eye: 1.62,
     speed: 5.6,
     pr: 0.42,             // player radius
@@ -171,7 +171,7 @@
   renderer.setClearColor(0x07080c, 1);
 
   var scene = new T.Scene();
-  scene.fog = new T.Fog(0x080a10, 11, 46);
+  scene.fog = new T.Fog(0x080a10, 10, 38);
   (function sky() {
     var c = document.createElement("canvas"); c.width = 8; c.height = 128;
     var g = c.getContext("2d"), grd = g.createLinearGradient(0, 0, 0, 128);
@@ -241,21 +241,20 @@
   });
 
   // cover layout — symmetric-ish so no side is a trap
-  addBox(-7, -6, 4.2, 1.2, 1.5);
-  addBox(7, 6, 4.2, 1.2, 1.5, true);
-  addBox(-7, 7, 1.2, 4.2, 1.9);
-  addBox(7, -7, 1.2, 4.2, 1.9, true);
-  addBox(0, -11, 5.4, 1.1, 1.2);
-  addBox(0, 8.5, 5.4, 1.1, 1.2);
-  addBox(0, -8.5, 5.4, 1.1, 1.2, true);
-  addBox(-13, 0, 1.1, 5.4, 1.7);
-  addBox(13, 0, 1.1, 5.4, 1.7, true);
-  addBox(-3.5, 3.5, 1.6, 1.6, 1.1);
-  addBox(3.5, -3.5, 1.6, 1.6, 1.1, true);
-  addBox(-15, -14, 2.2, 2.2, 2.4);
-  addBox(15, 14, 2.2, 2.2, 2.4, true);
-  addBox(-15, 14, 2.2, 2.2, 2.4, true);
-  addBox(15, -14, 2.2, 2.2, 2.4);
+  addBox(-6, -5, 3.6, 1.1, 1.5);
+  addBox(6, 5, 3.6, 1.1, 1.5, true);
+  addBox(-6, 6, 1.1, 3.6, 1.9);
+  addBox(6, -6, 1.1, 3.6, 1.9, true);
+  addBox(0, -9, 4.6, 1.0, 1.2);
+  addBox(0, 9, 4.6, 1.0, 1.2, true);
+  addBox(-11, 0, 1.0, 4.6, 1.7);
+  addBox(11, 0, 1.0, 4.6, 1.7, true);
+  addBox(-3, 3, 1.5, 1.5, 1.1);
+  addBox(3, -3, 1.5, 1.5, 1.1, true);
+  addBox(-11, -11, 2.0, 2.0, 2.4);
+  addBox(11, 11, 2.0, 2.0, 2.4, true);
+  addBox(-11, 11, 2.0, 2.0, 2.4, true);
+  addBox(11, -11, 2.0, 2.0, 2.4);
 
   // neon pylons along the walls — atmosphere + depth cues
   var pyGeo = new T.BoxGeometry(0.22, 3.0, 0.22);
@@ -450,7 +449,7 @@
     // prefer points far from the player and out of sight-ish
     var best = null, bestD = -1;
     for (var i = 0; i < 7; i++) {
-      var a = rand(0, Math.PI * 2), r = rand(A - 4.5, A - 1.6);
+      var a = rand(0, Math.PI * 2), r = rand(A - 3.2, A - 1.3);
       var p = new T.Vector3(Math.cos(a) * r, 0, Math.sin(a) * r);
       var d = p.distanceTo(player.pos);
       if (d > bestD) { bestD = d; best = p; }
@@ -460,7 +459,7 @@
 
   /* ------------------------------------------------------------------ player */
   var player = {
-    pos: new T.Vector3(-3, 0, 14.2), yaw: 0.16, pitch: 0, hp: CFG.maxHp,
+    pos: new T.Vector3(-2.5, 0, 11.4), yaw: 0.16, pitch: 0, hp: CFG.maxHp,
     ammo: CFG.mag, reloading: false, reloadEnd: 0, lastShot: 0, kick: 0, bob: 0, hurtT: 0
   };
   var proj = [];
@@ -1005,7 +1004,7 @@
     proj.forEach(function (p) { scene.remove(p.mesh); }); proj.length = 0;
     pickups.forEach(function (p) { scene.remove(p.mesh); }); pickups.length = 0;
     spawnFx.forEach(function (f) { scene.remove(f.mesh); }); spawnFx.length = 0;
-    player.pos.set(-3, 0, 14.2); player.yaw = 0.16; player.pitch = 0;
+    player.pos.set(-2.5, 0, 11.4); player.yaw = 0.16; player.pitch = 0;
     player.hp = CFG.maxHp; player.ammo = CFG.mag; player.reloading = false;
     player.lastShot = 0; player.kick = 0;
     G.score = 0; G.kills = 0; G.wave = 0; G.toSpawn = []; G.spawnT = 0;
@@ -1071,7 +1070,7 @@
   el.best.textContent = ar(save.best);
   updateHpUI(); updateAmmoUI();
   player.pos.set(0, 0, 12);
-  camera.position.set(-3, CFG.eye, 14.2);
+  camera.position.set(-2.5, CFG.eye, 11.4);
   camera.rotation.y = 0.16;
   requestAnimationFrame(frame);
   if (qs.get("auto") === "1") setTimeout(play, 60);
