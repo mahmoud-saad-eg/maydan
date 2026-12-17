@@ -186,7 +186,6 @@
 
   var hemi = new T.HemisphereLight(0xa8c8ff, 0x1a1f2b, 1.15); scene.add(hemi);
   var dir = new T.DirectionalLight(0xdbe8ff, 0.9); dir.position.set(14, 26, 10); scene.add(dir);
-  var rim = new T.DirectionalLight(0x38e0ff, 0.35); rim.position.set(-16, 10, -18); scene.add(rim);
 
   /* ------------------------------------------------------------------ world */
   var colliders = [];   // {x1,x2,z1,z2,h}
@@ -246,7 +245,8 @@
   addBox(-7, 7, 1.2, 4.2, 1.9);
   addBox(7, -7, 1.2, 4.2, 1.9, true);
   addBox(0, -11, 5.4, 1.1, 1.2);
-  addBox(0, 11, 5.4, 1.1, 1.2, true);
+  addBox(0, 8.5, 5.4, 1.1, 1.2);
+  addBox(0, -8.5, 5.4, 1.1, 1.2, true);
   addBox(-13, 0, 1.1, 5.4, 1.7);
   addBox(13, 0, 1.1, 5.4, 1.7, true);
   addBox(-3.5, 3.5, 1.6, 1.6, 1.1);
@@ -396,7 +396,7 @@
 
   /* ------------------------------------------------------------------ player */
   var player = {
-    pos: new T.Vector3(0, 0, 14.5), yaw: 0, pitch: 0, hp: CFG.maxHp,
+    pos: new T.Vector3(-3, 0, 14.2), yaw: 0.16, pitch: 0, hp: CFG.maxHp,
     ammo: CFG.mag, reloading: false, reloadEnd: 0, lastShot: 0, kick: 0, bob: 0, hurtT: 0
   };
   var proj = [];
@@ -942,7 +942,7 @@
     enemies.forEach(function (e) { scene.remove(e.mesh); }); enemies.length = 0;
     proj.forEach(function (p) { scene.remove(p.mesh); }); proj.length = 0;
     pickups.forEach(function (p) { scene.remove(p.mesh); }); pickups.length = 0;
-    player.pos.set(0, 0, 14.5); player.yaw = 0; player.pitch = 0;
+    player.pos.set(-3, 0, 14.2); player.yaw = 0.16; player.pitch = 0;
     player.hp = CFG.maxHp; player.ammo = CFG.mag; player.reloading = false;
     player.lastShot = 0; player.kick = 0;
     G.score = 0; G.kills = 0; G.wave = 0; G.toSpawn = []; G.spawnT = 0;
@@ -980,7 +980,16 @@
   window.__game = {
     state: function () { return { state: G.state, wave: G.wave, score: G.score, kills: G.kills, hp: player.hp, ammo: player.ammo, enemies: enemies.length, spawn: G.toSpawn.length }; },
     play: play,
-    perf: function () { return window.__perf; }
+    perf: function () { return window.__perf; },
+    bench: function (n) {
+      n = n || 60;
+      var gl = renderer.getContext(), px = new Uint8Array(4);
+      renderer.render(scene, camera);
+      var t0 = performance.now();
+      for (var i = 0; i < n; i++) { renderer.render(scene, camera); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); }
+      return { ms: +(((performance.now() - t0) / n).toFixed(2)) };
+    },
+    ratio: function (r) { renderer.setPixelRatio(r); renderer.setSize(window.innerWidth, window.innerHeight, false); return renderer.getPixelRatio(); }
   };
 
   /* ------------------------------------------------------------------ boot */
@@ -990,8 +999,8 @@
   el.best.textContent = ar(save.best);
   updateHpUI(); updateAmmoUI();
   player.pos.set(0, 0, 12);
-  camera.position.set(0, CFG.eye, 14.5);
-  camera.rotation.y = 0;
+  camera.position.set(-3, CFG.eye, 14.2);
+  camera.rotation.y = 0.16;
   requestAnimationFrame(frame);
   if (qs.get("auto") === "1") setTimeout(play, 60);
 })();
