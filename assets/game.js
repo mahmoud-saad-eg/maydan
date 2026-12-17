@@ -215,7 +215,21 @@
   floor.rotation.x = -Math.PI / 2;
   scene.add(floor);
 
-  var matWall = new T.MeshLambertMaterial({ color: 0x1a2231 });
+  function panelTexture() {
+    var c = document.createElement("canvas"); c.width = c.height = 256;
+    var g = c.getContext("2d");
+    g.fillStyle = "#1e2734"; g.fillRect(0, 0, 256, 256);
+    g.strokeStyle = "rgba(130,185,240,.16)"; g.lineWidth = 2;
+    for (var i = 1; i < 4; i++) { g.beginPath(); g.moveTo(i * 64, 0); g.lineTo(i * 64, 256); g.stroke(); }
+    g.strokeStyle = "rgba(130,185,240,.10)"; g.lineWidth = 1;
+    g.beginPath(); g.moveTo(0, 192); g.lineTo(256, 192); g.stroke();
+    g.beginPath(); g.moveTo(0, 64); g.lineTo(256, 64); g.stroke();
+    var t = new T.CanvasTexture(c);
+    t.wrapS = t.wrapT = T.RepeatWrapping;
+    t.repeat.set(6, 1);
+    return t;
+  }
+  var matWall = new T.MeshLambertMaterial({ map: panelTexture(), color: 0xdfe8f5 });
   var matBox = new T.MeshLambertMaterial({ color: 0x2c3848 });
   var matGlowC = new T.MeshBasicMaterial({ color: 0x38e0ff });
   var matGlowO = new T.MeshBasicMaterial({ color: 0xff7a3c });
@@ -238,6 +252,14 @@
     var m = new T.Mesh(geoBox, matWall);
     m.position.set(w[0], 1.6, w[1]); m.scale.set(w[2], 3.2, w[3]);
     scene.add(m);
+    var base = new T.Mesh(geoBox, matGlowC);
+    base.position.set(w[0], 0.07, w[1]);
+    base.scale.set(w[2] * 0.99, 0.12, w[3] * 1.35);
+    scene.add(base);
+    var cap = new T.Mesh(geoBox, matGlowO);
+    cap.position.set(w[0], 3.16, w[1]);
+    cap.scale.set(w[2] * 0.99, 0.06, w[3] * 1.3);
+    scene.add(cap);
   });
 
   // cover layout — symmetric-ish so no side is a trap
