@@ -29,9 +29,9 @@
   };
 
   var ENEMY = {
-    grunt:  { hp: 62,  speed: 3.15, r: 0.52, dmg: 8,  cd: 1.0, score: 100, reach: 1.25, col: 0x2b3442, eye: 0xff3b30 },
-    spitter:{ hp: 46,  speed: 2.25, r: 0.46, dmg: 12, cd: 2.2, score: 150, reach: 9.5, col: 0x3a2b45, eye: 0xc45bff },
-    tank:   { hp: 240, speed: 1.75, r: 0.82, dmg: 19, cd: 1.5, score: 320, reach: 1.6, col: 0x3b2a24, eye: 0xffa23c }
+    grunt:  { hp: 62,  speed: 3.15, r: 0.52, dmg: 8,  cd: 1.0, score: 100, reach: 1.25, col: 0x3d4a5e, eye: 0xff3b30 },
+    spitter:{ hp: 46,  speed: 2.25, r: 0.46, dmg: 12, cd: 2.2, score: 150, reach: 9.5, col: 0x4a3560, eye: 0xc45bff },
+    tank:   { hp: 240, speed: 1.75, r: 0.82, dmg: 19, cd: 1.5, score: 320, reach: 1.6, col: 0x4d362b, eye: 0xffa23c }
   };
 
   /* ------------------------------------------------------------------ dom */
@@ -275,7 +275,7 @@
 
   /* ------------------------------------------------------------------ gun view model */
   var gun = new T.Group();
-  var matGun = new T.MeshBasicMaterial({ color: 0x39424f });
+  var matGun = new T.MeshBasicMaterial({ color: 0x333b46 });
   var matGun2 = new T.MeshBasicMaterial({ color: 0x1c222b });
   var matGun3 = new T.MeshBasicMaterial({ color: 0x2a323d });
   function part(mat, w, h, d, x, y, z, rx) {
@@ -296,7 +296,7 @@
   muzzle.position.set(0, 0.012, -0.6); gun.add(muzzle);
   gun.position.set(0.135, -0.215, -0.55);
   gun.rotation.set(0.045, -0.17, 0.015);
-  gun.scale.setScalar(0.82);
+  gun.scale.setScalar(0.76);
   camera.add(gun);
 
   /* ------------------------------------------------------------------ pools */
@@ -338,6 +338,7 @@
   var geoOrb = new T.IcosahedronGeometry(0.44, 0);
   var geoRing = new T.TorusGeometry(0.52, 0.045, 6, 18);
   var geoProj = new T.SphereGeometry(0.16, 8, 6);
+  var geoFoot = new T.RingGeometry(0.34, 0.56, 22);
   var matProj = new T.MeshBasicMaterial({ color: 0xc45bff });
 
   function makeEnemy(type) {
@@ -364,6 +365,12 @@
         var sh = new T.Mesh(geoBody, dark); sh.scale.set(1.5, 0.35, 1.1); sh.position.y = 1.36; g.add(sh);
       }
     }
+    var footGlow = new T.Mesh(geoFoot, new T.MeshBasicMaterial({
+      color: def.eye, transparent: true, opacity: 0.5, side: T.DoubleSide,
+      blending: T.AdditiveBlending, depthWrite: false
+    }));
+    footGlow.rotation.x = -Math.PI / 2; footGlow.position.y = 0.035;
+    g.add(footGlow);
     g.userData.legs = g.children.filter(function (c) { return c.geometry === geoLeg; });
     return g;
   }
