@@ -131,6 +131,7 @@ button.primary:active{transform:scale(.985)}
     bottom:calc(22px + env(safe-area-inset-bottom));align-items:flex-end}
   .hp{width:30%;max-width:260px}
   .hpbar{height:11px}
+  .ammo{margin-right:calc(104px + env(safe-area-inset-right))}
   .ammo b{font-size:1.35rem}
 
   .firebtn{width:88px;height:88px;font-size:.82rem;
