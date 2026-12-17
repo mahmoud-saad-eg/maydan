@@ -353,6 +353,7 @@
 
   /* ------------------------------------------------------------------ enemies */
   var enemies = [];
+  var dying = [];
   var geoBody = new T.BoxGeometry(0.72, 0.92, 0.52);
   var geoHead = new T.BoxGeometry(0.44, 0.34, 0.4);
   var geoEye = new T.BoxGeometry(0.42, 0.075, 0.03);
@@ -408,6 +409,7 @@
       }
     }
     var halo = new T.Sprite(glowMat(def.eye));
+    g.userData.halo = halo;
     halo.scale.set(1.5, 1.5, 1);
     halo.position.set(0, type === "spitter" ? 1.15 : (type === "tank" ? 2.05 : 1.52), 0);
     g.add(halo);
@@ -430,7 +432,7 @@
     scene.add(mesh);
     var e = {
       type: type, def: def, hp: def.hp, maxHp: def.hp,
-      mesh: mesh, pos: pos.clone(), vel: new T.Vector3(),
+      mesh: mesh, pos: pos.clone(), vel: new T.Vector3(), halo: mesh.userData.halo, windup: 0,
       cd: rand(0.2, 0.9), phase: rand(0, 6.28), born: performance.now(),
       spawn: 0, dead: false
     };
@@ -683,6 +685,7 @@
   function damageEnemy(e, dmg, at) {
     e.hp -= dmg;
     e.flashT = 0.1;
+    if (e.halo) { e.halo.scale.set(2.4, 2.4, 1); setTimeout(function () { if (e.halo && !e.dead) e.halo.scale.set(1.5, 1.5, 1); }, 90); }
     SFX.hit();
     spark(at, 0xffc46b);
     var push = new T.Vector3(e.pos.x - player.pos.x, 0, e.pos.z - player.pos.z).normalize().multiplyScalar(0.06);
@@ -698,8 +701,10 @@
     buzz(14);
     spark(new T.Vector3(e.pos.x, 0.9, e.pos.z), 0xff8a3c);
     spark(new T.Vector3(e.pos.x, 1.1, e.pos.z), 0xffd27a);
-    scene.remove(e.mesh);
     var idx = enemies.indexOf(e); if (idx >= 0) enemies.splice(idx, 1);
+    e.dyingT = 0.26;
+    e.baseScale = e.type === "tank" ? 1.45 : 1;
+    dying.push(e);
     el.score.textContent = ar(G.score);
     if (Math.random() < 0.10) dropPickup(e.pos.clone());
   }
@@ -906,18 +911,25 @@
           proj.push({ mesh: m, pos: from.clone(), vel: to.multiplyScalar(13), life: 4 });
           SFX.hit();
         }
+      } else if (e.windup > 0) {
+        e.windup -= dt;
+        e.mesh.position.y = 0.06 + Math.abs(Math.sin(e.phase * 2.4)) * 0.16;
+        if (e.halo) e.halo.scale.setScalar(1.5 + 1.2 * (1 - e.windup / 0.34));
+        if (e.windup <= 0) {
+          e.windup = 0;
+          e.cd = e.def.cd;
+          if (e.halo) e.halo.scale.set(1.5, 1.5, 1);
+          if (Math.hypot(pp.x - e.pos.x, pp.z - e.pos.z) < e.def.reach * 1.25) {
+            hurt(e.def.dmg);
+            slide(player.pos, nx * -0.4, nz * -0.4, CFG.pr);
+            e.mesh.position.y += 0.12;
+          }
+        }
       } else if (dist < e.def.reach && e.cd <= 0) {
-        e.cd = e.def.cd;
-        hurt(e.def.dmg);
-        // knock the player a little
-        slide(player.pos, nx * -0.35, nz * -0.35, CFG.pr);
-        e.mesh.position.y += 0.12;
+        e.windup = 0.34;
       }
 
-      // contact damage for tanks a bit further
-      if (e.type === "tank" && dist < e.def.reach * 1.1 && e.cd <= 0) {
-        e.cd = e.def.cd; hurt(e.def.dmg);
-      }
+
     }
   }
 
@@ -970,6 +982,15 @@
         s.m.material.opacity = 1 - s.t;
         if (s.t >= 1) s.m.visible = false;
       }
+    }
+    for (var di = dying.length - 1; di >= 0; di--) {
+      var d = dying[di];
+      d.dyingT -= dt;
+      var k = Math.max(0, d.dyingT / 0.26);
+      d.mesh.scale.setScalar(d.baseScale * k);
+      d.mesh.rotation.y += dt * 9;
+      d.mesh.position.y = (1 - k) * -0.3;
+      if (d.dyingT <= 0) { scene.remove(d.mesh); dying.splice(di, 1); }
     }
     if (hitT > 0) { hitT -= dt; if (hitT <= 0) el.hitmark.classList.remove("on"); }
     if (player.hurtT > 0) player.hurtT -= dt;
@@ -1032,6 +1053,7 @@
   /* ------------------------------------------------------------------ flow */
   function resetGame() {
     enemies.forEach(function (e) { scene.remove(e.mesh); }); enemies.length = 0;
+    dying.forEach(function (e) { scene.remove(e.mesh); }); dying.length = 0;
     proj.forEach(function (p) { scene.remove(p.mesh); }); proj.length = 0;
     pickups.forEach(function (p) { scene.remove(p.mesh); }); pickups.length = 0;
     spawnFx.forEach(function (f) { scene.remove(f.mesh); }); spawnFx.length = 0;
