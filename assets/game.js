@@ -1012,6 +1012,15 @@
     renderer.render(scene, camera);
 
     G.frames++;
+    // keep phones smooth: if we are struggling, drop the render resolution once
+    if (G.state === "play" && !G.dropped && now - G.fpsT > 0.5 && G.fps && G.fps < 46 && G.t > 3) {
+      G.slowT = (G.slowT || 0) + 1;
+      if (G.slowT >= 3) {
+        G.dropped = true;
+        renderer.setPixelRatio(1);
+        renderer.setSize(window.innerWidth, window.innerHeight, false);
+      }
+    }
     if (now - G.fpsT > 0.5) {
       G.fps = Math.round(G.frames / (now - G.fpsT));
       G.frames = 0; G.fpsT = now;
