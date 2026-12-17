@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#07080c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<title>ميدان — Mahmoud Saad</title>
+<meta name="description" content="ميدان: لعبة تصويب ثلاثية الأبعاد على الموبايل. موجات، أعداء، وسكور.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0e14'/%3E%3Ccircle cx='32' cy='32' r='16' fill='none' stroke='%2338e0ff' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='4' fill='%23ff5a3c'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/game.css?v=1">
+</head>
+<body>
+<div id="app">
+  <canvas id="cv"></canvas>
+
+  <!-- HUD -->
+  <div class="hud" id="hud">
+    <div class="topbar">
+      <div class="stat"><b id="scoreV">٠</b><i>سكور</i></div>
+      <div class="wave" id="waveV">الموجة ١</div>
+      <div class="stat left"><b id="bestV">٠</b><i>أحسن</i></div>
+    </div>
+
+    <div class="crosshair" id="cross"><span></span><span></span><i></i><i></i></div>
+    <div class="hitmark" id="hitmark">✕</div>
+
+    <div class="bottom">
+      <div class="hp">
+        <div class="hpbar"><i id="hpfill"></i></div>
+        <div class="hplabel"><span id="hpv">١٠٠</span> صحة</div>
+      </div>
+      <div class="ammo"><b id="ammoV">٣٠</b><span id="ammoSub">طلقة</span></div>
+    </div>
+
+    <div class="banner" id="banner"></div>
+    <div class="vignette" id="vig"></div>
+    <div class="flash" id="flash"></div>
+
+    <button class="firebtn" id="fireBtn" aria-label="اطلق">اطلق</button>
+    <div class="stick" id="stick"><i id="stickKnob"></i></div>
+
+    <div class="perf" id="perf"></div>
+  </div>
+
+  <!-- start -->
+  <div class="overlay" id="ovStart">
+    <div class="panel">
+      <div class="kicker">Mahmood Saad</div>
+      <h1>ميدان</h1>
+      <p class="sub">واقف لوحدك في ميدان، والموجات جاية عليك. اقتل، اسيب، واشوف هتوصل لفين.</p>
+      <div class="how">
+        <div><b>الشمال</b><span>حرّك</span></div>
+        <div><b>اليمين</b><span>لف وشوف</span></div>
+        <div><b>اطلق</b><span>بيضرب لوحده لما التصويب يبقى على عدو</span></div>
+      </div>
+      <button class="primary" id="playBtn">ابدأ</button>
+      <p class="fine">صوت اللعبة يشتغل بعد ما تدوس ابدأ.<br>لو الحركة تقلت، اقفل التطبيقات اللي في الخلفية.</p>
+    </div>
+  </div>
+
+  <!-- end -->
+  <div class="overlay" id="ovEnd" hidden>
+    <div class="panel">
+      <div class="kicker" id="endKicker">خلصت</div>
+      <h1 id="endTitle">مت</h1>
+      <div class="delta" id="endScore">٠</div>
+      <p class="sub" id="endSub"></p>
+      <button class="primary" id="againBtn">العب تاني</button>
+    </div>
+  </div>
+</div>
+
+<script src="assets/three.min.js?v=1"></script>
+<script src="assets/game.js?v=1"></script>
+</body>
+</html>
