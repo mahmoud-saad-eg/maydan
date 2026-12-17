@@ -623,7 +623,10 @@
   function hurt(dmg) {
     if (G.state !== "play") return;
     player.hp -= dmg;
-    player.hurtT = 0.5;
+    el.vig.classList.add("hit");
+    clearTimeout(hurt._t);
+    hurt._t = setTimeout(function () { el.vig.classList.remove("hit"); }, 220);
+    el.vig.classList.toggle("low", player.hp > 0 && player.hp < 32);
     SFX.hurt(); buzz([10, 30, 10]);
     if (player.hp <= 0) { player.hp = 0; die(); }
     updateHpUI();
@@ -884,10 +887,7 @@
       }
     }
     if (hitT > 0) { hitT -= dt; if (hitT <= 0) el.hitmark.classList.remove("on"); }
-    var vig = 0;
-    if (player.hurtT > 0) { player.hurtT -= dt; vig = clamp(player.hurtT * 1.6, 0, 0.9); }
-    if (player.hp > 0 && player.hp < 30) vig = Math.max(vig, 0.12 + 0.10 * Math.sin(G.t * 6));
-    if (Math.abs(vig - (el.vig._v || 0)) > 0.03) { el.vig._v = vig; el.vig.style.opacity = vig.toFixed(2); }
+    if (player.hurtT > 0) player.hurtT -= dt;
     ring.rotation.z += dt * 0.15;
   }
 
