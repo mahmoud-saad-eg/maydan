@@ -285,7 +285,8 @@
     gun.add(m); return m;
   }
   part(matGun, 0.085, 0.105, 0.34, 0, 0, -0.05);        // receiver
-  part(matGun2, 0.045, 0.045, 0.32, 0, 0.012, -0.36);   // barrel
+  part(matGun2, 0.045, 0.045, 0.4, 0, 0.012, -0.4);     // barrel
+  part(matGun3, 0.05, 0.1, 0.09, 0, -0.075, -0.3);      // foregrip
   part(matGun2, 0.062, 0.062, 0.055, 0, 0.012, -0.53);  // brake
   part(matGun2, 0.07, 0.17, 0.1, 0, -0.11, -0.015, 0.16); // mag
   part(matGun2, 0.062, 0.15, 0.075, 0, -0.1, 0.09, -0.28); // grip
@@ -294,7 +295,7 @@
   part(matGlowC, 0.014, 0.016, 0.22, 0.048, 0.02, -0.18); // glow strip
   var muzzle = new T.Mesh(new T.PlaneGeometry(0.3, 0.3), new T.MeshBasicMaterial({ color: 0xffe6a0, transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false }));
   muzzle.position.set(0, 0.012, -0.6); gun.add(muzzle);
-  gun.position.set(0.135, -0.215, -0.55);
+  gun.position.set(0.12, -0.2, -0.52);
   gun.rotation.set(0.045, -0.17, 0.015);
   gun.scale.setScalar(0.76);
   camera.add(gun);
@@ -338,6 +339,26 @@
   var geoOrb = new T.IcosahedronGeometry(0.44, 0);
   var geoRing = new T.TorusGeometry(0.52, 0.045, 6, 18);
   var geoProj = new T.SphereGeometry(0.16, 8, 6);
+  var glowTex = (function () {
+    var c = document.createElement("canvas"); c.width = c.height = 64;
+    var g = c.getContext("2d");
+    var grd = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    grd.addColorStop(0, "rgba(255,255,255,1)");
+    grd.addColorStop(0.35, "rgba(255,255,255,.55)");
+    grd.addColorStop(1, "rgba(255,255,255,0)");
+    g.fillStyle = grd; g.fillRect(0, 0, 64, 64);
+    return new T.CanvasTexture(c);
+  })();
+  var glowMats = {};
+  function glowMat(hex) {
+    if (!glowMats[hex]) {
+      glowMats[hex] = new T.SpriteMaterial({
+        map: glowTex, color: hex, transparent: true, opacity: 0.85,
+        blending: T.AdditiveBlending, depthWrite: false, depthTest: true
+      });
+    }
+    return glowMats[hex];
+  }
   var geoFoot = new T.RingGeometry(0.34, 0.56, 22);
   var matProj = new T.MeshBasicMaterial({ color: 0xc45bff });
 
@@ -365,6 +386,10 @@
         var sh = new T.Mesh(geoBody, dark); sh.scale.set(1.5, 0.35, 1.1); sh.position.y = 1.36; g.add(sh);
       }
     }
+    var halo = new T.Sprite(glowMat(def.eye));
+    halo.scale.set(1.5, 1.5, 1);
+    halo.position.set(0, type === "spitter" ? 1.15 : (type === "tank" ? 2.05 : 1.52), 0);
+    g.add(halo);
     var footGlow = new T.Mesh(geoFoot, new T.MeshBasicMaterial({
       color: def.eye, transparent: true, opacity: 0.5, side: T.DoubleSide,
       blending: T.AdditiveBlending, depthWrite: false
@@ -375,9 +400,9 @@
     return g;
   }
 
-  function spawnEnemy(type) {
+  function spawnEnemy(type, at) {
     var def = ENEMY[type];
-    var pos = spawnPoint();
+    var pos = at ? at.clone() : spawnPoint();
     var mesh = makeEnemy(type);
     mesh.position.copy(pos);
     mesh.scale.multiplyScalar(0.01);
@@ -390,6 +415,35 @@
     };
     enemies.push(e);
     return e;
+  }
+
+  var spawnFx = [];
+  var geoTele = new T.RingGeometry(0.55, 0.95, 26);
+  function telegraph(pos, type) {
+    var m = new T.Mesh(geoTele, new T.MeshBasicMaterial({
+      color: 0xff3b30, transparent: true, opacity: 0.9, side: T.DoubleSide,
+      blending: T.AdditiveBlending, depthWrite: false
+    }));
+    m.rotation.x = -Math.PI / 2;
+    m.position.set(pos.x, 0.05, pos.z);
+    m.scale.setScalar(0.45);
+    scene.add(m);
+    spawnFx.push({ mesh: m, pos: pos.clone(), t: 0, dur: 0.6, type: type });
+  }
+  function updateSpawns(dt) {
+    for (var i = spawnFx.length - 1; i >= 0; i--) {
+      var f = spawnFx[i];
+      f.t += dt;
+      var k = Math.min(1, f.t / f.dur);
+      f.mesh.scale.setScalar(0.45 + k * 1.5);
+      f.mesh.material.opacity = 0.9 * (1 - k * 0.25);
+      f.mesh.rotation.z += dt * 2.2;
+      if (f.t >= f.dur) {
+        scene.remove(f.mesh);
+        spawnFx.splice(i, 1);
+        spawnEnemy(f.type, f.pos);
+      }
+    }
   }
 
   function spawnPoint() {
@@ -749,8 +803,8 @@
 
     // recoil
     player.kick = Math.max(0, player.kick - dt * 7);
-    gun.position.z = -0.55 + player.kick * 0.07;
-    gun.position.y = -0.215 - player.kick * 0.011;
+    gun.position.z = -0.52 + player.kick * 0.07;
+    gun.position.y = -0.2 - player.kick * 0.011;
     gun.rotation.x = player.kick * 0.16;
     muzzle.material.opacity = Math.max(0, muzzle.material.opacity - dt * 14);
 
@@ -903,14 +957,14 @@
 
   function updateWaves(dt) {
     if (G.state === "play") {
-      if (G.toSpawn.length && enemies.length < CFG.maxAlive) {
+      if (G.toSpawn.length && enemies.length + spawnFx.length < CFG.maxAlive) {
         G.spawnT -= dt;
         if (G.spawnT <= 0) {
-          spawnEnemy(G.toSpawn.shift());
-          G.spawnT = rand(0.35, 0.9);
+          telegraph(spawnPoint(), G.toSpawn.shift());
+          G.spawnT = rand(0.5, 1.1);
         }
       }
-      if (!G.toSpawn.length && !enemies.length) waveCleared();
+      if (!G.toSpawn.length && !enemies.length && !spawnFx.length) waveCleared();
     } else if (G.state === "break") {
       if (G.t >= G.breakEnd) startWave(G.wave + 1);
     }
@@ -927,6 +981,7 @@
 
     if (G.state === "play" || G.state === "break") {
       updatePlayer(dt);
+      updateSpawns(dt);
       updateEnemies(dt);
       updateProjectiles(dt);
       updatePickups(dt);
@@ -949,6 +1004,7 @@
     enemies.forEach(function (e) { scene.remove(e.mesh); }); enemies.length = 0;
     proj.forEach(function (p) { scene.remove(p.mesh); }); proj.length = 0;
     pickups.forEach(function (p) { scene.remove(p.mesh); }); pickups.length = 0;
+    spawnFx.forEach(function (f) { scene.remove(f.mesh); }); spawnFx.length = 0;
     player.pos.set(-3, 0, 14.2); player.yaw = 0.16; player.pitch = 0;
     player.hp = CFG.maxHp; player.ammo = CFG.mag; player.reloading = false;
     player.lastShot = 0; player.kick = 0;
