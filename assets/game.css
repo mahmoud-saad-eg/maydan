@@ -101,3 +101,55 @@ button.primary:active{transform:scale(.985)}
 .fine{margin:12px 0 0;font-size:.63rem;line-height:1.6;color:var(--muted)}
 .delta{font-family:var(--mono);font-size:2.4rem;color:var(--gold);margin:6px 0 2px}
 .delta.neg{color:var(--danger)}
+
+
+/* ---------- portrait: ask for landscape ---------- */
+.rotate{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:10px;background:#07080c;color:var(--ink);
+  text-align:center;padding:24px}
+.rotate[hidden]{display:none}
+.rotate .rot-icon{font-size:56px;color:var(--accent);transform:rotate(-12deg);
+  animation:tilt 1.8s ease-in-out infinite}
+.rotate b{font-size:1.1rem}
+.rotate span{font-size:.8rem;color:var(--muted)}
+@keyframes tilt{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(12deg)}}
+
+/* ---------- landscape layout ---------- */
+@media (orientation: landscape){
+  .topbar{top:calc(6px + env(safe-area-inset-top));left:calc(14px + env(safe-area-inset-left));
+    right:calc(14px + env(safe-area-inset-right))}
+  .stat{min-width:56px}
+  .stat b{font-size:1rem}
+  .stat i{font-size:.55rem}
+  .wave{font-size:.76rem;padding:4px 11px}
+  .perf{top:calc(46px + env(safe-area-inset-top));left:calc(14px + env(safe-area-inset-left))}
+
+  .bottom{left:calc(16px + env(safe-area-inset-left));right:calc(16px + env(safe-area-inset-right));
+    bottom:calc(14px + env(safe-area-inset-bottom));align-items:flex-end}
+  .hp{width:30%;max-width:260px}
+  .hpbar{height:11px}
+  .ammo b{font-size:1.35rem}
+
+  .firebtn{width:92px;height:92px;font-size:.84rem;
+    right:calc(22px + env(safe-area-inset-right));bottom:calc(78px + env(safe-area-inset-bottom))}
+  .stick{width:124px;height:124px}
+  .stick i{width:58px;height:58px;margin:-29px 0 0 -29px}
+
+  .overlay{padding:12px}
+  .panel{max-width:520px;max-height:94vh;overflow:auto;padding:16px 18px 14px;border-radius:18px}
+  .panel h1{font-size:1.5rem;margin-bottom:6px}
+  .panel .sub{font-size:.76rem;margin-bottom:10px;line-height:1.5}
+  .kicker{margin-bottom:6px;font-size:.55rem}
+  .how{flex-direction:row;gap:6px;margin-bottom:10px}
+  .how div{flex:1;flex-direction:column;gap:3px;padding:7px 8px;text-align:center}
+  .how b{min-width:0;font-size:.66rem}
+  .how span{font-size:.62rem}
+  button.primary{padding:11px;font-size:.92rem}
+  .fine{margin-top:8px;font-size:.58rem}
+  .delta{font-size:1.9rem}
+}
+@media (orientation: landscape) and (max-height: 420px){
+  .panel h1{font-size:1.3rem}
+  .how{display:none}
+  .fine{display:none}
+}

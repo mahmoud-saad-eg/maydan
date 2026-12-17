@@ -41,7 +41,7 @@
     hp: $("#hpfill"), hpv: $("#hpv"), ammo: $("#ammoV"), ammoSub: $("#ammoSub"),
     banner: $("#banner"), vig: $("#vig"), flash: $("#flash"), cross: $("#cross"),
     hitmark: $("#hitmark"), stick: $("#stick"), knob: $("#stickKnob"), perf: $("#perf"),
-    ovStart: $("#ovStart"), ovEnd: $("#ovEnd"), endScore: $("#endScore"),
+    rotate: $("#rotate"), ovStart: $("#ovStart"), ovEnd: $("#ovEnd"), endScore: $("#endScore"),
     endSub: $("#endSub"), endTitle: $("#endTitle"), endKicker: $("#endKicker")
   };
 
@@ -501,11 +501,29 @@
   var stickId = null, stickO = { x: 0, y: 0 }, move = { x: 0, y: 0 };
   var aimId = null, aimPrev = { x: 0, y: 0 }, firing = false;
 
+  function portrait() { return window.innerHeight > window.innerWidth * 1.02; }
   function resize() {
     var w = window.innerWidth, h = window.innerHeight;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.6));
     renderer.setSize(w, h, false);
-    camera.aspect = w / h; camera.updateProjectionMatrix();
+    camera.aspect = w / h;
+    // portrait needs a taller lens, landscape a tighter one so the gun and the field read right
+    camera.fov = portrait() ? 74 : 64;
+    camera.updateProjectionMatrix();
+    if (el.rotate) el.rotate.hidden = !portrait();
+  }
+  function goFullscreen() {
+    var d = document.documentElement;
+    try {
+      if (d.requestFullscreen) d.requestFullscreen().catch(function () {});
+      else if (d.webkitRequestFullscreen) d.webkitRequestFullscreen();
+    } catch (e) {}
+    try {
+      if (screen.orientation && screen.orientation.lock) {
+        var pr = screen.orientation.lock("landscape");
+        if (pr && pr.catch) pr.catch(function () {});
+      }
+    } catch (e) {}
   }
   window.addEventListener("resize", resize);
   window.addEventListener("orientationchange", function () { setTimeout(resize, 220); });
@@ -1075,8 +1093,8 @@
     startWave(1);
   }
 
-  $("#playBtn").addEventListener("click", function () { play(); });
-  $("#againBtn").addEventListener("click", function () { el.ovEnd.hidden = true; play(); });
+  $("#playBtn").addEventListener("click", function () { goFullscreen(); play(); });
+  $("#againBtn").addEventListener("click", function () { goFullscreen(); el.ovEnd.hidden = true; play(); });
 
   document.addEventListener("visibilitychange", function () {
     if (document.hidden && (G.state === "play" || G.state === "break")) {
